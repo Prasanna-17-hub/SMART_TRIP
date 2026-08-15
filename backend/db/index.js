@@ -8,7 +8,7 @@ let dbConfig = {
   port: parseInt(process.env.DB_PORT || '5432'),
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || '1234',
-  database: process.env.DB_NAME || 'lightpack',
+  database: process.env.DB_NAME || 'smart_trip_planner',
 };
 
 // Initialize pool
@@ -189,6 +189,21 @@ async function checkAndInitializeDB() {
       console.log("Column 'start_date' is missing in 'trips' table. Altering table...");
       await pool.query('ALTER TABLE trips ADD COLUMN start_date DATE;');
       console.log("✓ Column 'start_date' successfully added to 'trips' table.");
+    }
+
+    // Verify and add type and trip_id columns to feedbacks table if missing
+    const feedbackColCheck = await pool.query(`
+      SELECT column_name FROM information_schema.columns 
+      WHERE table_name = 'feedbacks' AND column_name IN ('type', 'trip_id');
+    `);
+    const existingCols = feedbackColCheck.rows.map(r => r.column_name);
+    if (!existingCols.includes('type')) {
+      console.log("Adding 'type' column to 'feedbacks' table...");
+      await pool.query("ALTER TABLE feedbacks ADD COLUMN type VARCHAR(20) DEFAULT 'website';");
+    }
+    if (!existingCols.includes('trip_id')) {
+      console.log("Adding 'trip_id' column to 'feedbacks' table...");
+      await pool.query("ALTER TABLE feedbacks ADD COLUMN trip_id INTEGER REFERENCES trips(id) ON DELETE CASCADE;");
     }
   } catch (err) {
     console.error('Failed to verify or initialize database tables:', err.message);

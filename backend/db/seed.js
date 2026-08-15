@@ -13,25 +13,30 @@ async function seed() {
     await query(schemaSql);
     console.log('✓ Database schema created successfully.');
 
-    // 2. Create default Users if they don't exist
+    // 2. Create or update default Admin User in PostgreSQL Database
     const usersToSeed = [
-      { name: 'Administrator', email: 'admin@smarttrip.com', password: 'admin123', role: 'admin' }
+      { name: 'Administrator', email: 'admin17@gmail.com', password: 'admin@1714', role: 'admin' }
     ];
 
     const userIds = {};
 
     for (const u of usersToSeed) {
       const existing = await query('SELECT id FROM users WHERE email = $1', [u.email]);
+      const hashedPassword = await bcrypt.hash(u.password, 10);
       if (existing.rows.length === 0) {
-        const hashedPassword = await bcrypt.hash(u.password, 10);
         const res = await query(
           'INSERT INTO users (name, email, password, role, profile_image) VALUES ($1, $2, $3, $4, $5) RETURNING id',
           [u.name, u.email, hashedPassword, u.role, u.profile_image || null]
         );
         userIds[u.email] = res.rows[0].id;
-        console.log(`✓ Created account (${u.email} / ${u.password}).`);
+        console.log(`✓ Saved admin account (${u.email} / ${u.password}) to database.`);
       } else {
         userIds[u.email] = existing.rows[0].id;
+        await query(
+          'UPDATE users SET password = $1, role = $2, name = $3 WHERE email = $4',
+          [hashedPassword, u.role, u.name, u.email]
+        );
+        console.log(`✓ Updated admin account (${u.email}) credentials in database.`);
       }
     }
 
@@ -242,17 +247,17 @@ async function seed() {
     console.log('Seeding feedbacks...');
     const feedbacksData = [
       {
-        email: 'admin@smarttrip.com',
+        email: 'admin17@gmail.com',
         rating: 5,
         comment: 'SmartTrip Planner saved us hours. We did a 5-day trip to Tokyo and the sequencing clustered Shibuya and Asakusa perfectly on separate days. The budget estimate was within 10% of our actual spend!'
       },
       {
-        email: 'admin@smarttrip.com',
+        email: 'admin17@gmail.com',
         rating: 5,
         comment: 'As a solo backpacker, keeping standard costs low is crucial. The Budget travel setting generated a perfect list of free parks, museums, and temples, saving my wallet. Downloading the PDF was a huge plus!'
       },
       {
-        email: 'admin@smarttrip.com',
+        email: 'admin17@gmail.com',
         rating: 5,
         comment: "We planned a family trip of 5 members to Paris. The coordinator multiplier adjusted food/hotel rates accurately and scheduled attractions with perfect duration limits so the kids didn't get overtired."
       }

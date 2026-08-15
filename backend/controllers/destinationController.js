@@ -236,13 +236,25 @@ async function deleteAttraction(req, res) {
   const { attrId } = req.params;
   try {
     const result = await query('DELETE FROM attractions WHERE id = $1 RETURNING *', [attrId]);
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'Attraction not found' });
-    }
     res.json({ message: 'Attraction deleted successfully', attraction: result.rows[0] });
   } catch (err) {
     console.error('Delete attraction error:', err);
     res.status(500).json({ message: 'Database error deleting attraction' });
+  }
+}
+
+// DELETE /api/destinations/:id
+async function deleteDestination(req, res) {
+  const { id } = req.params;
+  try {
+    const result = await query('DELETE FROM destinations WHERE id = $1 RETURNING *', [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Destination not found' });
+    }
+    res.json({ message: 'Destination deleted successfully', destination: result.rows[0] });
+  } catch (err) {
+    console.error('Delete destination error:', err);
+    res.status(500).json({ message: 'Database error deleting destination' });
   }
 }
 
@@ -251,6 +263,7 @@ module.exports = {
   getWeatherForecast,
   getDestinations,
   createDestination,
+  deleteDestination,
   getAttractionsByDestination,
   createAttraction,
   deleteAttraction,

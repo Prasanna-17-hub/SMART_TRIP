@@ -71,7 +71,18 @@ async function generateItinerary(req, res) {
 
   try {
     // 1. Resolve destination
-    let destRes = await query('SELECT * FROM destinations WHERE LOWER(city_name) = LOWER($1) LIMIT 1', [destination.trim()]);
+    const cleanInput = destination.trim();
+    const cityOnlyName = cleanInput.split(',')[0].trim();
+
+    let destRes = await query(
+      `SELECT * FROM destinations 
+       WHERE LOWER(city_name) = LOWER($1) 
+          OR LOWER(city_name) = LOWER($2) 
+          OR LOWER($2) LIKE '%' || LOWER(city_name) || '%' 
+          OR LOWER(city_name) LIKE '%' || LOWER($2) || '%' 
+       LIMIT 1`,
+      [cleanInput, cityOnlyName]
+    );
     let dest;
 
     if (destRes.rows.length === 0) {

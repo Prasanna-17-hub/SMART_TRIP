@@ -10,8 +10,10 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import TripPlanner from './pages/TripPlanner';
 import TripDetails from './pages/TripDetails';
-import DestinationManager from './pages/DestinationManager';
 import Profile from './pages/Profile';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+
 // Components
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -22,7 +24,7 @@ const ProtectedRoute = ({ children }) => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
         <span className="text-xs text-slate-400 font-bold">Verifying session...</span>
       </div>
     );
@@ -33,33 +35,29 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-// Protect administrator-only routes
+// Protect secret administrator-only routes
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-        <span className="text-xs text-slate-400 font-bold">Verifying session...</span>
+        <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <span className="text-xs text-slate-400 font-bold">Authenticating admin vault...</span>
       </div>
     );
   }
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  if (user.role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+  if (!user || user.role !== 'admin') {
+    return <Navigate to="/admin/secret-gateway" replace />;
   }
   return children;
 };
 
-// Google Client ID (Vite env, fallback to placeholder for testing)
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id.apps.googleusercontent.com';
 
 function AppContent() {
   return (
     <Router>
-      <div className="flex flex-col min-h-screen bg-transparent dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="flex flex-col min-h-screen bg-transparent text-slate-100 transition-colors duration-300">
         <Navbar />
         <main className="flex-grow">
           <Routes>
@@ -67,6 +65,20 @@ function AppContent() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+
+            {/* Secret Hidden Admin Gateway & Dashboard Routes */}
+            <Route path="/admin/secret-gateway" element={<AdminLogin />} />
+            <Route path="/admin" element={<Navigate to="/admin/secret-gateway" replace />} />
+            <Route path="/admin/login" element={<Navigate to="/admin/secret-gateway" replace />} />
+            <Route 
+              path="/admin/dashboard" 
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              } 
+            />
+            <Route path="/destinations" element={<Navigate to="/admin/dashboard" replace />} />
 
             {/* Protected User Routes */}
             <Route 
@@ -101,17 +113,8 @@ function AppContent() {
                 </ProtectedRoute>
               } 
             />
-            <Route 
-              path="/destinations" 
-              element={
-                <AdminRoute>
-                  <DestinationManager />
-                </AdminRoute>
-              } 
-            />
 
-
-            {/* Redirect fallback */}
+            {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

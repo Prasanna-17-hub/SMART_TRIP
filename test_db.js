@@ -9,7 +9,7 @@ async function testConnection() {
       port: 5432,
       user: 'postgres',
       password: password,
-      database: 'lightpack',
+      database: 'smart_trip_planner',
     });
 
     try {

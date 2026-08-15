@@ -3,7 +3,6 @@ import { MapContainer as LeafletMap, TileLayer, Marker, Popup, Polyline, useMap 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Fix Vite dynamic import issues for Leaflet markers
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -21,11 +20,10 @@ let DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-// Custom marker colors for different days/types (optional, but let's make it look premium)
 const createNumberIcon = (number, isBreak = false) => {
   return L.divIcon({
-    html: `<div class="flex items-center justify-center w-7 h-7 rounded-full border-2 border-white text-xs font-bold text-white shadow-md ${
-      isBreak ? 'bg-orange-500' : 'bg-indigo-600 dark:bg-violet-600'
+    html: `<div class="flex items-center justify-center w-7 h-7 rounded-full border-2 border-white text-xs font-black text-white shadow-lg ${
+      isBreak ? 'bg-amber-500' : 'bg-indigo-600'
     }">${number}</div>`,
     className: 'custom-number-icon',
     iconSize: [28, 28],
@@ -33,7 +31,6 @@ const createNumberIcon = (number, isBreak = false) => {
   });
 };
 
-// Component to dynamically update map center and zoom when target destination changes
 function MapRecenter({ center }) {
   const map = useMap();
   useEffect(() => {
@@ -44,8 +41,7 @@ function MapRecenter({ center }) {
   return null;
 }
 
-export default function MapContainer({ center = [48.8566, 2.3522], attractions = [] }) {
-  // Filter out any break points (like lunch) that don't have lat/lon coordinates
+export default function MapContainer({ center = [35.0116, 135.7681], attractions = [] }) {
   const markers = attractions
     .filter(attr => attr.latitude && attr.longitude)
     .map((attr, index) => ({
@@ -55,47 +51,43 @@ export default function MapContainer({ center = [48.8566, 2.3522], attractions =
     }));
 
   const polylinePositions = markers.map(m => m.position);
-  
-  // Calculate map center bounds
-  const mapCenter = center && center[0] ? center : [48.8566, 2.3522];
+  const mapCenter = center && center[0] ? center : [35.0116, 135.7681];
 
   return (
-    <div className="w-full h-full relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm bg-slate-100 dark:bg-slate-950">
+    <div className="w-full h-full relative overflow-hidden rounded-2xl border border-slate-800 shadow-xl bg-slate-950">
       <LeafletMap center={mapCenter} zoom={13} className="h-full w-full">
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         
-        {/* Render Markers */}
         {markers.map((marker) => (
           <Marker 
-            key={marker.id} 
+            key={marker.id || marker.index} 
             position={marker.position} 
-            icon={createNumberIcon(marker.index)}
+            icon={createNumberIcon(marker.index, marker.is_break)}
           >
             <Popup>
-              <div className="p-1 dark:text-slate-900">
-                <div className="font-bold text-sm text-indigo-900">{marker.name}</div>
-                <div className="text-xs font-semibold text-slate-500 mb-1">{marker.category}</div>
-                <p className="text-xs text-slate-600 mb-2 leading-tight">{marker.description}</p>
-                <div className="flex items-center justify-between text-xs font-medium border-t pt-1.5 mt-1 border-slate-100">
-                  <span className="text-amber-600 font-bold">★ {marker.rating}</span>
-                  <span className="text-slate-700">{marker.time_slot}</span>
+              <div className="p-1">
+                <div className="font-extrabold text-sm text-indigo-400">{marker.name}</div>
+                <div className="text-[10px] font-bold text-slate-400 mb-1">{marker.category}</div>
+                <p className="text-xs text-slate-300 mb-2 leading-tight">{marker.description}</p>
+                <div className="flex items-center justify-between text-xs font-bold border-t pt-1.5 border-slate-800">
+                  <span className="text-amber-400">★ {marker.rating}</span>
+                  <span className="text-slate-400">{marker.time_slot}</span>
                 </div>
               </div>
             </Popup>
           </Marker>
         ))}
 
-        {/* Render Route Polyline */}
         {polylinePositions.length > 1 && (
           <Polyline 
             positions={polylinePositions} 
-            color="#6366f1" 
+            color="#818cf8" 
             weight={3.5} 
             dashArray="8, 6" 
-            opacity={0.85} 
+            opacity={0.9} 
           />
         )}
         
@@ -103,16 +95,16 @@ export default function MapContainer({ center = [48.8566, 2.3522], attractions =
       </LeafletMap>
       
       {/* Floating map legend */}
-      <div className="absolute bottom-4 left-4 z-50 bg-white/95 dark:bg-slate-900/95 p-3 rounded-lg shadow-md border border-slate-200 dark:border-slate-800 max-w-xs text-xs">
-        <h4 className="font-bold mb-1.5 text-slate-800 dark:text-slate-200">Trip Route Markers</h4>
-        <div className="space-y-1.5 text-slate-600 dark:text-slate-400 font-medium">
+      <div className="absolute bottom-4 left-4 z-50 bg-slate-900/95 p-3 rounded-xl shadow-xl border border-slate-800 max-w-xs text-xs text-left">
+        <h4 className="font-extrabold mb-1.5 text-white">Trip Route Markers</h4>
+        <div className="space-y-1.5 text-slate-400 font-semibold text-[11px]">
           <div className="flex items-center gap-2">
             <span className="w-4 h-4 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] text-white font-bold">1</span>
-            <span>Attraction sequence</span>
+            <span>Attraction Visit Pins</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 border-t-2 border-dashed border-indigo-500 inline-block"></span>
-            <span>Optimized driving/walking order</span>
+            <span className="w-8 border-t-2 border-dashed border-indigo-400 inline-block"></span>
+            <span>Driving / Walking Route</span>
           </div>
         </div>
       </div>

@@ -64,6 +64,8 @@ CREATE TABLE trips (
 CREATE TABLE feedbacks (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  trip_id INTEGER REFERENCES trips(id) ON DELETE CASCADE,
+  type VARCHAR(20) DEFAULT 'website',
   rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
   comment TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
